@@ -77,7 +77,28 @@ public sealed class Plugin : BasePlugin
             }
 
             _harmony.Patch(startMethod, prefix: new HarmonyMethod(prefix));
-            Log.LogInfo($"Claude: sonda instalada em {meetingHudType.FullName}.Start(). Ao iniciar uma reunião, será registrado um aviso no LogOutput.log.");
+            Log.LogInfo($"Claude: sonda instalada em {meetingHudType.FullName}.Start().");
+
+            var playerControlType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetType("PlayerControl", throwOnError: false))
+                .FirstOrDefault(type => type is not null);
+
+            var reportMethod = playerControlType is null
+                ? null
+                : AccessTools.Method(playerControlType, "ReportDeadBody");
+
+            var reportPrefix = typeof(Plugin).GetMethod(
+                nameof(ReportDeadBodyPrefix),
+                BindingFlags.Static | BindingFlags.NonPublic);
+
+            if (reportMethod is null || reportPrefix is null)
+            {
+                Log.LogWarning("Claude: PlayerControl.ReportDeadBody não foi localizado. A detecção do jogador que solicita reunião não foi instalada.");
+                return;
+            }
+
+            _harmony.Patch(reportMethod, prefix: new HarmonyMethod(reportPrefix));
+            Log.LogInfo($"Claude: sonda instalada em {playerControlType!.FullName}.ReportDeadBody(). Esta sonda apenas registra o evento; não bloqueia nem altera a reunião.");
         }
         catch (Exception exception)
         {
@@ -94,6 +115,24 @@ public sealed class Plugin : BasePlugin
         catch
         {
             // A sonda nunca deve interromper a inicialização normal de uma reunião.
+        }
+    }
+
+    private static void ReportDeadBodyPrefix(object __instance)
+    {
+        try
+        {
+            var playerType = __instance.GetType();
+            var flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var playerId = playerType.GetProperty("PlayerId", flags)?.GetValue(__instance)
+                ?? playerType.GetField("PlayerId", flags)?.GetValue(__instance);
+
+            PluginLog?.LogInfo(
+                $"SONDA: PlayerControl.ReportDeadBody() chamado; tipo={playerType.FullName}; PlayerId={playerId ?? "não identificado"}.");
+        }
+        catch (Exception exception)
+        {
+            PluginLog?.LogWarning($"SONDA: ReportDeadBody foi chamado, mas não foi possível ler o jogador: {exception.GetType().Name}.");
         }
     }
 }
