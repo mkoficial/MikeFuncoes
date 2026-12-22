@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
@@ -20,17 +21,19 @@ public sealed class Plugin : BasePlugin
             "Claude",
             "TrapDurationSeconds",
             10,
-            new ConfigDescription("Tempo que cada armadilha permanece ativa (5, 10 ou 15 segundos).",
+            new ConfigDescription("Tempo pretendido de cada armadilha (5, 10 ou 15 segundos).",
                 new AcceptableValueList<int>(5, 10, 15)));
 
         TrapCount = Config.Bind(
             "Claude",
             "TrapCount",
             1,
-            new ConfigDescription("Quantidade de armadilhas por partida (1 a 5).",
+            new ConfigDescription("Quantidade pretendida de armadilhas por partida (1 a 5).",
                 new AcceptableValueRange<int>(1, 5)));
 
-        Log.LogInfo($"{PluginName} {PluginVersion} carregado.");
-        Log.LogWarning("Protótipo inicial: integração com o botão de reunião e RPC de morte ainda depende das APIs exatas do EriMods/CriCri BR.");
+        Log.LogInfo($"{PluginName} {PluginVersion}: plugin inicializado.");
+        Log.LogInfo($"Diagnóstico: framework={AppContext.TargetFrameworkName}; runtime={Environment.Version}; arquitetura={RuntimeInformation.ProcessArchitecture}; SO={RuntimeInformation.OSDescription}.");
+        Log.LogInfo($"Configuração carregada: duração={TrapDuration.Value}s; quantidade={TrapCount.Value}.");
+        Log.LogWarning("Build de diagnóstico: nenhuma mecânica de jogo foi ativada. Integração com Among Us/EriMods ainda não validada.");
     }
 }
