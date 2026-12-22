@@ -25,14 +25,14 @@ jobs:
       - name: Install .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '6.0.x'
 
       - name: Find project files
         shell: bash
         run: |
           find . -type f \\( -name '*.sln' -o -name '*.csproj' \\) -not -path './.git/*' | sort > project-files.txt
           if [ ! -s project-files.txt ]; then
-            echo "::error::No .sln or .csproj found. Add the ClaudeMod source project before building."
+            echo "::error::No .sln or .csproj found."
             exit 1
           fi
 
