@@ -28,15 +28,13 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Find project files
-        id: projects
         shell: bash
         run: |
-          mapfile -t projects < <(find . -type f \\( -name '*.sln' -o -name '*.csproj' \\) -not -path './.git/*' | sort)
-          if [ "${#projects[@]}" -eq 0 ]; then
+          find . -type f \\( -name '*.sln' -o -name '*.csproj' \\) -not -path './.git/*' | sort > project-files.txt
+          if [ ! -s project-files.txt ]; then
             echo "::error::No .sln or .csproj found. Add the ClaudeMod source project before building."
             exit 1
           fi
-          printf '%s\n' "${projects[@]}" > project-files.txt
 
       - name: Restore and build
         shell: bash
@@ -50,7 +48,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          find . -type f -path '*/bin/Release/*' -name '*.dll' -not -path './dist/*' -exec cp {} dist/ \\
+          find . -type f -path '*/bin/Release/*' -name '*.dll' -not -path './dist/*' -exec cp {} dist/ \\;
           if [ -z "$(find dist -maxdepth 1 -name '*.dll' -print -quit)" ]; then
             echo "::error::Build completed but no DLL was found."
             exit 1
