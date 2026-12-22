@@ -1,30 +1,39 @@
 # Claude Mod (protótipo experimental)
 
-Projeto de pesquisa para avaliar compatibilidade com o EriMods Celular no Among Us Android.
+Projeto de pesquisa para validar a integração com o EriMods Celular no Among Us Android.
 
-## Estado atual
+## Estado desta versão (0.2.0)
 
-- Plugin inicial baseado em BepInEx IL2CPP.
+- Plugin BepInEx IL2CPP carrega no ambiente informado, conforme o `LogOutput.log` enviado pelo usuário.
 - Configuração de duração pretendida: 5, 10 ou 15 segundos.
 - Configuração de quantidade pretendida: 1 a 5 armadilhas.
+- Sonda experimental para localizar `MeetingHud.Start()` e registrar quando uma reunião começa.
 - GitHub Actions compila o projeto e publica o resultado como Artifact.
 
-**A habilidade ainda não está implementada.** A DLL compilada anteriormente é somente um esqueleto: ela não cria a armadilha, não altera o botão de reunião e não executa nenhuma ação de jogo.
+**A armadilha ainda não está implementada.** Esta versão só tenta detectar o início da reunião. Não mata jogadores, não altera o botão de reunião e não envia RPCs.
+
+## Próximo teste
+
+1. Baixe o Artifact `ClaudeMod-DLL` da execução mais recente do workflow.
+2. Substitua a DLL antiga na pasta de plugins do EriMods.
+3. Abra uma sala privada de teste e inicie uma reunião usando o botão de emergência.
+4. Envie o novo `LogOutput.log`.
+
+O resultado esperado, se o hook for compatível, é uma linha contendo `SONDA: MeetingHud.Start() foi chamado`. Se não aparecer, envie o log completo para ajustar a integração. Não teste em salas públicas.
 
 ## Ambiente informado para os testes
 
 - Among Us: 2026.12.1.
 - EriMods Celular: 1.20.1.
-- Android.
-- Servidor informado: CriCri BR.
-
-Essas versões foram informadas pelo usuário e ainda não foram validadas em execução por este projeto.
+- Android ARM64.
+- Android API level 36, conforme o log.
+- Servidor anteriormente informado: CriCri BR; os testes de desenvolvimento devem ocorrer em sala privada.
 
 ## Limitações e segurança
 
-O framework BepInEx documenta suporte IL2CPP, mas isso, isoladamente, não comprova suporte à combinação específica de Android, EriMods e Among Us usada aqui. A documentação oficial do Among Us também explica que mods host-only dependem de autoridade do host e têm limitações; alterações de gameplay podem exigir registro e autorização próprios.
+O carregamento do plugin está confirmado pelo log, mas isso não valida a compatibilidade de hooks Harmony com as classes IL2CPP dessa instalação. O código de detecção é experimental e precisa ser confirmado no aparelho.
 
-O desenvolvimento deve ser validado em uma sala privada/de teste, com participantes cientes. Este projeto não implementa nem tenta contornar proteções, anti-cheat, validação ou regras de servidores de terceiros.
+A implementação futura deverá respeitar a autoridade do host e ser testada somente em sala privada com participantes cientes. Este projeto não tenta contornar anti-cheat, validação do servidor ou regras de servidores de terceiros.
 
 ## Compilar
 
@@ -32,8 +41,8 @@ O desenvolvimento deve ser validado em uma sala privada/de teste, com participan
 2. Execute **Build ClaudeMod** usando **Run workflow**, ou faça push de uma alteração em C#.
 3. Baixe o Artifact **ClaudeMod-DLL** da execução concluída.
 
-Uma compilação bem-sucedida confirma apenas que o código compila para o framework configurado. Não confirma que o EriMods Android carrega a DLL nem que a mecânica funciona no jogo.
+Uma compilação bem-sucedida confirma apenas que o código compila para o framework configurado. Não confirma que o hook funciona no jogo.
 
 ## Referência técnica
 
-A DLL de referência enviada para análise não é incorporada nem modificada por este projeto. O código de integração com o jogo só deve ser escrito depois de confirmar as APIs e assemblies compatíveis com a versão móvel exata.
+A DLL de referência enviada para análise não é incorporada nem modificada por este projeto.
