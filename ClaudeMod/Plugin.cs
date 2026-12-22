@@ -1,7 +1,9 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
+using HarmonyLib;
 
 namespace ClaudeMod;
 
@@ -10,10 +12,11 @@ public sealed class Plugin : BasePlugin
 {
     public const string PluginGuid = "br.mkoficial.claudemod";
     public const string PluginName = "Claude Mod";
-    public const string PluginVersion = "0.1.0";
+    public const string PluginVersion = "0.2.0";
 
     internal static ConfigEntry<int> TrapDuration = null!;
     internal static ConfigEntry<int> TrapCount = null!;
+    private Harmony? _harmony;
 
     public override void Load()
     {
@@ -34,6 +37,61 @@ public sealed class Plugin : BasePlugin
         Log.LogInfo($"{PluginName} {PluginVersion}: plugin inicializado.");
         Log.LogInfo($"Diagnóstico: framework={AppContext.TargetFrameworkName}; runtime={Environment.Version}; arquitetura={RuntimeInformation.ProcessArchitecture}; SO={RuntimeInformation.OSDescription}.");
         Log.LogInfo($"Configuração carregada: duração={TrapDuration.Value}s; quantidade={TrapCount.Value}.");
-        Log.LogWarning("Build de diagnóstico: nenhuma mecânica de jogo foi ativada. Integração com Among Us/EriMods ainda não validada.");
+
+        InstallMeetingProbe();
+    }
+
+    private void InstallMeetingProbe()
+    {
+        try
+        {
+            var meetingHudType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetType("MeetingHud", throwOnError: false))
+                .FirstOrDefault(type => type is not null);
+
+            if (meetingHudType is null)
+            {
+                Log.LogWarning("Claude: tipo MeetingHud ainda não foi encontrado nos assemblies carregados. A sonda de reunião não foi instalada.");
+                return;
+            }
+
+            var startMethod = AccessTools.Method(meetingHudType, "Start");
+            if (startMethod is null)
+            {
+                Log.LogWarning("Claude: MeetingHud foi encontrado, mas o método Start não foi localizado. A sonda de reunião não foi instalada.");
+                return;
+            }
+
+            _harmony = new Harmony(PluginGuid);
+            var prefix = typeof(Plugin).GetMethod(
+                nameof(MeetingHudStartPrefix),
+                BindingFlags.Static | BindingFlags.NonPublic);
+
+            if (prefix is null)
+            {
+                Log.LogError("Claude: método interno da sonda não foi localizado.");
+                return;
+            }
+
+            _harmony.Patch(startMethod, prefix: new HarmonyMethod(prefix));
+            Log.LogInfo($"Claude: sonda instalada em {meetingHudType.FullName}.Start(). Ao iniciar uma reunião, será registrado um aviso no LogOutput.log.");
+        }
+        catch (Exception exception)
+        {
+            Log.LogError($"Claude: não foi possível instalar a sonda de MeetingHud: {exception}");
+        }
+    }
+
+    private static void MeetingHudStartPrefix()
+    {
+        try
+        {
+            BepInEx.Logging.Logger.CreateLogSource(PluginName)
+                .LogInfo("SONDA: MeetingHud.Start() foi chamado; uma reunião começou.");
+        }
+        catch
+        {
+            // A sonda nunca deve interromper a inicialização normal de uma reunião.
+        }
     }
 }
