@@ -1,4 +1,5 @@
 name: Build ClaudeMod
+# Rebuild after the Android meeting-probe update
 
 on:
   push:
