@@ -7,7 +7,7 @@ Projeto de pesquisa para validar a integração com o EriMods Celular no Among U
 - Plugin BepInEx IL2CPP carrega no ambiente informado, conforme o `LogOutput.log` enviado pelo usuário.
 - Configuração de duração pretendida: 5, 10 ou 15 segundos.
 - Configuração de quantidade pretendida: 1 a 5 armadilhas.
-- Sonda experimental para localizar `MeetingHud.Start()` e registrar quando uma reunião começa.
+- Sondas experimentais para `PlayerControl.ReportDeadBody()` (registrar o jogador que solicita a reunião) e `MeetingHud.Start()` (registrar o início da reunião).
 - GitHub Actions compila o projeto e publica o resultado como Artifact.
 
 **A armadilha ainda não está implementada.** Esta versão só tenta detectar o início da reunião. Não mata jogadores, não altera o botão de reunião e não envia RPCs.
@@ -19,7 +19,7 @@ Projeto de pesquisa para validar a integração com o EriMods Celular no Among U
 3. Abra uma sala privada de teste e inicie uma reunião usando o botão de emergência.
 4. Envie o novo `LogOutput.log`.
 
-O resultado esperado, se o hook for compatível, é uma linha contendo `SONDA: MeetingHud.Start() foi chamado`. Se não aparecer, envie o log completo para ajustar a integração. Não teste em salas públicas.
+O resultado esperado, se os hooks forem compatíveis, são linhas contendo `SONDA: PlayerControl.ReportDeadBody() chamado` e `SONDA: MeetingHud.Start() foi chamado`. Se não aparecerem, envie o log completo para ajustar a integração. Não teste em salas públicas.
 
 ## Ambiente informado para os testes
 
