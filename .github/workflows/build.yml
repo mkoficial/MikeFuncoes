@@ -30,11 +30,12 @@ jobs:
       - name: Find project files
         shell: bash
         run: |
-          find . -type f \\( -name '*.sln' -o -name '*.csproj' \\) -not -path './.git/*' | sort > project-files.txt
+          find . -type f \( -name '*.sln' -o -name '*.csproj' \) -not -path './.git/*' | sort > project-files.txt
           if [ ! -s project-files.txt ]; then
             echo "::error::No .sln or .csproj found."
             exit 1
           fi
+          cat project-files.txt
 
       - name: Restore and build
         shell: bash
@@ -48,7 +49,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          find . -type f -path '*/bin/Release/*' -name '*.dll' -not -path './dist/*' -exec cp {} dist/ \\;
+          find . -type f -path '*/bin/Release/*' -name '*.dll' -not -path './dist/*' -exec cp {} dist/ \;
           if [ -z "$(find dist -maxdepth 1 -name '*.dll' -print -quit)" ]; then
             echo "::error::Build completed but no DLL was found."
             exit 1
