@@ -11,6 +11,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.731" />
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.794" />
   </ItemGroup>
 </Project>
