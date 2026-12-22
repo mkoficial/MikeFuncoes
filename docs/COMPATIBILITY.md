@@ -38,12 +38,10 @@ Upstream BepInEx describes IL2CPP support, but its published platform table does
 Innersloth's official modding information distinguishes host-only and all-client mods. Host-only mods depend on host authority and still have limitations; gameplay modifications may require registration. Testing should happen in a private test lobby with participants aware of the mod. This project will not attempt to bypass anti-cheat, server validation, or the rules of a third-party server:
 - https://github.com/Innersloth-LLC/AmongUsModdingInformation
 
-## Next validation milestone
+## Validation progress
 
-Before writing game-specific hooks, first verify a harmless no-op plugin on the exact Android installation:
+The user-provided `LogOutput.log` confirms that BepInEx examined `ClaudeMod.dll`, loaded `Claude Mod 0.1.0`, and emitted its startup/configuration messages on Android ARM64. This confirms plugin loading, not gameplay integration.
 
-1. Confirm that EriMods imports the DLL as a plugin (not merely as an arbitrary file).
-2. Launch the game and check whether the plugin's startup log appears.
-3. Capture the exact import result and any loader error/log shown by EriMods.
+The current 0.2.0 source adds an experimental Harmony probe for `MeetingHud.Start()`. Its successful compilation and runtime invocation still need confirmation. The next test is a private lobby: trigger one emergency meeting and check for `SONDA: MeetingHud.Start() foi chamado` in `LogOutput.log`.
 
-Only after that should the project reference game assemblies and implement the meeting-button interaction for a private test lobby. If EriMods does not expose a compatible plugin loader/API, this BepInEx scaffold must be replaced rather than patched by guesswork.
+Do not implement the trap's kill action until the meeting hook and caller identity can be verified against the exact game build. Any eventual gameplay action must be host-authoritative and restricted to a private test lobby; no anti-cheat, server-validation, or third-party-server bypasses.
