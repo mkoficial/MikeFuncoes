@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
+using BepInEx.Logging;
 using HarmonyLib;
 
 namespace ClaudeMod;
@@ -17,6 +18,7 @@ public sealed class Plugin : BasePlugin
     internal static ConfigEntry<int> TrapDuration = null!;
     internal static ConfigEntry<int> TrapCount = null!;
     private Harmony? _harmony;
+    private static ManualLogSource? PluginLog;
 
     public override void Load()
     {
@@ -34,6 +36,7 @@ public sealed class Plugin : BasePlugin
             new ConfigDescription("Quantidade pretendida de armadilhas por partida (1 a 5).",
                 new AcceptableValueRange<int>(1, 5)));
 
+        PluginLog = Log;
         Log.LogInfo($"{PluginName} {PluginVersion}: plugin inicializado.");
         Log.LogInfo($"Diagnóstico: framework={AppContext.TargetFrameworkName}; runtime={Environment.Version}; arquitetura={RuntimeInformation.ProcessArchitecture}; SO={RuntimeInformation.OSDescription}.");
         Log.LogInfo($"Configuração carregada: duração={TrapDuration.Value}s; quantidade={TrapCount.Value}.");
@@ -86,8 +89,7 @@ public sealed class Plugin : BasePlugin
     {
         try
         {
-            BepInEx.Logging.Logger.CreateLogSource(PluginName)
-                .LogInfo("SONDA: MeetingHud.Start() foi chamado; uma reunião começou.");
+            PluginLog?.LogInfo("SONDA: MeetingHud.Start() foi chamado; uma reunião começou.");
         }
         catch
         {
