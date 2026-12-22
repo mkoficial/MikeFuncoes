@@ -1,15 +1,30 @@
-# Claude Mod (protótipo)
+# Claude Mod (protótipo experimental)
 
-Projeto Android/IL2CPP para o EriMods 1.9.0, compilado por GitHub Actions.
+Projeto de pesquisa para avaliar compatibilidade com o EriMods Celular no Among Us Android.
 
 ## Estado atual
 
-- Estrutura inicial BepInEx IL2CPP.
-- Configuração de duração: 5, 10 ou 15 segundos.
-- Configuração de quantidade: 1 a 5 armadilhas.
-- Workflow do GitHub Actions para compilar e publicar a DLL como Artifact.
+- Plugin inicial baseado em BepInEx IL2CPP.
+- Configuração de duração pretendida: 5, 10 ou 15 segundos.
+- Configuração de quantidade pretendida: 1 a 5 armadilhas.
+- GitHub Actions compila o projeto e publica o resultado como Artifact.
 
-**Ainda não implementa a armadilha no jogo.** A integração do botão de reunião, a atribuição da função ao impostor host e a sincronização da eliminação precisam ser ligadas às APIs/assemblies exatas da build instalada do Among Us e do EriMods. Não é correto simular essa parte nem prometer compatibilidade com CriCri BR sem teste.
+**A habilidade ainda não está implementada.** A DLL compilada anteriormente é somente um esqueleto: ela não cria a armadilha, não altera o botão de reunião e não executa nenhuma ação de jogo.
+
+## Ambiente informado para os testes
+
+- Among Us: 2026.12.1.
+- EriMods Celular: 1.20.1.
+- Android.
+- Servidor informado: CriCri BR.
+
+Essas versões foram informadas pelo usuário e ainda não foram validadas em execução por este projeto.
+
+## Limitações e segurança
+
+O framework BepInEx documenta suporte IL2CPP, mas isso, isoladamente, não comprova suporte à combinação específica de Android, EriMods e Among Us usada aqui. A documentação oficial do Among Us também explica que mods host-only dependem de autoridade do host e têm limitações; alterações de gameplay podem exigir registro e autorização próprios.
+
+O desenvolvimento deve ser validado em uma sala privada/de teste, com participantes cientes. Este projeto não implementa nem tenta contornar proteções, anti-cheat, validação ou regras de servidores de terceiros.
 
 ## Compilar
 
@@ -17,10 +32,8 @@ Projeto Android/IL2CPP para o EriMods 1.9.0, compilado por GitHub Actions.
 2. Execute **Build ClaudeMod** usando **Run workflow**, ou faça push de uma alteração em C#.
 3. Baixe o Artifact **ClaudeMod-DLL** da execução concluída.
 
-## Alvo
+Uma compilação bem-sucedida confirma apenas que o código compila para o framework configurado. Não confirma que o EriMods Android carrega a DLL nem que a mecânica funciona no jogo.
 
-- Among Us informado pelo usuário: 2026.12.1.
-- EriMods informado pelo usuário: 1.9.0.
-- Framework observado na DLL de referência: BepInEx IL2CPP / .NET 6.
+## Referência técnica
 
-A DLL enviada como referência não é incorporada nem modificada por este projeto.
+A DLL de referência enviada para análise não é incorporada nem modificada por este projeto. O código de integração com o jogo só deve ser escrito depois de confirmar as APIs e assemblies compatíveis com a versão móvel exata.
